@@ -2,24 +2,29 @@ NIM ?= nim
 NIMBLE ?= nimble
 BUNDLE ?= ruby -S bundle
 CALCULATOR := examples/calculator
+CHECKOUT := examples/checkout
 ifeq ($(OS),Windows_NT)
 EXE := .exe
 endif
-SERVER := $(CALCULATOR)/server$(EXE)
-SERVER_SOURCES := $(CALCULATOR)/server.nim $(wildcard $(CALCULATOR)/features/step_definitions/*.nim) src/cucumber_nim.nim
+CALCULATOR_SERVER := $(CALCULATOR)/server$(EXE)
+CHECKOUT_SERVER := $(CHECKOUT)/server$(EXE)
 
-.PHONY: test build serve cuke
+.PHONY: test build serve cuke cuke-checkout
 
 test:
 	$(NIMBLE) test
 
-build: $(SERVER)
+build: $(CALCULATOR_SERVER)
 
-$(SERVER): $(SERVER_SOURCES) Makefile
+.SECONDEXPANSION:
+$(CALCULATOR_SERVER) $(CHECKOUT_SERVER): %/server$(EXE): $$*/server.nim $$(wildcard $$*/*.nim $$*/features/step_definitions/*.nim) src/cucumber_nim.nim Makefile
 	$(NIM) c --path:src --out:$@ $<
 
 serve: build
-	./$(SERVER)
+	./$(CALCULATOR_SERVER)
 
 cuke: build
-	cd $(CALCULATOR) && $(BUNDLE) exec ruby run.rb $(CUCUMBER_ARGS)
+	cd $(CALCULATOR) && $(BUNDLE) exec ruby ../run.rb $(CUCUMBER_ARGS)
+
+cuke-checkout: $(CHECKOUT_SERVER)
+	cd $(CHECKOUT) && $(BUNDLE) exec ruby ../run.rb $(CUCUMBER_ARGS)

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-server = File.expand_path("server#{Gem.win_platform? ? '.exe' : ''}", __dir__)
+server = File.expand_path("server#{Gem.win_platform? ? '.exe' : ''}")
 
 exit_code = IO.pipe do |ready_reader, ready_writer|
   pid = Process.spawn(server, out: ready_writer)
@@ -8,10 +8,10 @@ exit_code = IO.pipe do |ready_reader, ready_writer|
     ready_writer.close
     readiness = Thread.new { ready_reader.gets }
     unless readiness.join(10)
-      abort 'Timed out waiting for the calculator Wire server to start'
+      abort 'Timed out waiting for the Wire server to start'
     end
     unless readiness.value&.start_with?('Listening on ')
-      abort 'Calculator Wire server exited before it was ready'
+      abort 'Wire server exited before it was ready'
     end
 
     cucumber = Gem.bin_path('cucumber', 'cucumber')
