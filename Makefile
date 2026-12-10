@@ -17,7 +17,7 @@ test:
 build: $(CALCULATOR_SERVER)
 
 .SECONDEXPANSION:
-$(CALCULATOR_SERVER) $(CHECKOUT_SERVER): %/server$(EXE): $$*/server.nim $$(wildcard $$*/*.nim $$*/features/step_definitions/*.nim) src/cucumber_nim.nim Makefile
+$(CALCULATOR_SERVER) $(CHECKOUT_SERVER): %/server$(EXE): $$*/server.nim $$(wildcard $$*/*.nim $$*/features/step_definitions/*.nim) src/cucumber_nim.nim src/cucumber_nim/core.nim Makefile
 	$(NIM) c --path:src --out:$@ $<
 
 serve: build

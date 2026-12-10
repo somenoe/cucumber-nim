@@ -1,45 +1,12 @@
-import std/[json, net, nre, strutils, tables]
+import std/[json, net, nre, strutils]
+import cucumber_nim/core
 
 export json
+export core except resetWorld
 
-type
-  World* = Table[string, JsonNode]
-  Step* = proc (world: var World; args: JsonNode) {.closure.}
-  Hook* = proc (world: var World) {.closure.}
-  PendingStep = object of CatchableError
-  StepDefinition = object
-    source: string
-    regex: Regex
-    run: Step
-  WireServer* = ref object
-    steps: OrderedTable[string, StepDefinition]
-    beforeHooks, afterHooks: seq[Hook]
-    world: World
+type WireServer* = ref object of StepRegistry
 
 proc newWireServer*(): WireServer = WireServer()
-
-proc defineStep(server: WireServer; pattern: string; run: Step; source: string) =
-  server.steps[pattern] = StepDefinition(regex: re("(*UTF8)" & pattern),
-                                        run: run, source: source)
-
-template registerStep(server: WireServer; pattern: string; run: Step) =
-  const location = instantiationInfo()
-  defineStep(server, pattern, run, location.filename & ":" & $location.line)
-
-template given*(server: WireServer; pattern: string; run: Step) =
-  registerStep(server, pattern, run)
-
-template whenStep*(server: WireServer; pattern: string; run: Step) =
-  registerStep(server, pattern, run)
-
-template then*(server: WireServer; pattern: string; run: Step) =
-  registerStep(server, pattern, run)
-
-proc before*(server: WireServer; hook: Hook) = server.beforeHooks.add(hook)
-proc after*(server: WireServer; hook: Hook) = server.afterHooks.add(hook)
-
-proc pending*(message = "PENDING") {.noreturn.} =
-  raise newException(PendingStep, message)
 
 proc failure(message, exception: string): JsonNode =
   %*["fail", {"message": message, "exception": exception}]
@@ -49,24 +16,6 @@ proc required(args: JsonNode; field: string; kind: JsonNodeKind): JsonNode =
     result = args{field}
   if result == nil or result.kind != kind:
     raise newException(ValueError, "Invalid wire field: " & field)
-
-func characterOffset(text: string; byteOffset: int): int =
-  for i in 0 ..< byteOffset:
-    if (ord(text[i]) and 0xC0) != 0x80: inc result
-
-proc stepMatches(server: WireServer; text: string): JsonNode =
-  result = newJArray()
-  for pattern, step in server.steps:
-    let found = text.find(step.regex)
-    if found.isNone: continue
-    let matched = found.get
-    let bounds = matched.captureBounds
-    let args = newJArray()
-    for index in 0 ..< step.regex.captureCount:
-      if index in bounds:
-        args.add(%*{"val": matched.captures[index],
-                    "pos": characterOffset(text, bounds[index].a)})
-    result.add(%*{"id": pattern, "regexp": pattern, "source": step.source, "args": args})
 
 proc snippet(args: JsonNode): string =
   let verb = case args.required("step_keyword", JString).getStr.strip.toLowerAscii
@@ -87,19 +36,16 @@ proc respond*(server: WireServer; request: JsonNode): JsonNode =
     let args = if request.len == 2: request[1] else: nil
     case request[0].getStr
     of "step_matches":
-      return %*["success", server.stepMatches(args.required("name_to_match", JString).getStr)]
+      return %*["success", server.matchSteps(args.required("name_to_match", JString).getStr)]
     of "begin_scenario":
-      server.world.clear()
-      for hook in server.beforeHooks: hook(server.world)
+      server.beginScenario()
     of "end_scenario":
-      for hook in server.afterHooks: hook(server.world)
+      server.endScenario()
     of "invoke":
       let id = args.required("id", JString).getStr
       let values = args.required("args", JArray)
-      if id notin server.steps:
-        raise newException(ValueError, "Unknown step: " & id)
       try:
-        server.steps[id].run(server.world, values)
+        server.invokeStep(id, values)
       except PendingStep as error:
         return %*["pending", error.msg]
     of "snippet_text":
@@ -131,7 +77,7 @@ proc serve*(server: WireServer; host = "127.0.0.1"; port = Port(9666)) =
   while true:
     var client: Socket
     listener.accept(client)
-    server.world.clear()
+    server.resetWorld()
     try:
       while true:
         let line = client.recvLine()

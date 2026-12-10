@@ -8,7 +8,7 @@ proc cents(args: JsonNode): int =
 proc expectCents(actual, expected: int) =
   doAssert actual == expected, "Expected " & $expected & " cents, got " & $actual
 
-proc registerSteps*(server: WireServer) =
+proc registerSteps*(server: StepRegistry) =
   server.given(r"^my cart subtotal is \$(\d+)\.(\d{2})$", proc (world: var World; args: JsonNode) =
     world["subtotal"] = %cents(args))
 

@@ -1,7 +1,7 @@
 import std/[strutils, tables]
 import cucumber_nim
 
-proc registerSteps*(server: WireServer) =
+proc registerSteps*(server: StepRegistry) =
   server.before(proc (world: var World) =
     world["total"] = %0)
 
