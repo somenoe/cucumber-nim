@@ -1,5 +1,7 @@
-/tests/test_wire
-/tests/test_wire.exe
+/tests/test_*
+!/tests/test_*.nim
 /examples/*/server
 /examples/*/server.exe
+/examples/*/native
+/examples/*/native.exe
 /examples/*/Gemfile.lock

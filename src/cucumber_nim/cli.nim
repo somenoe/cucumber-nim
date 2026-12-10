@@ -42,7 +42,9 @@ proc sourcePath(path: string): string =
     # Keep the extended prefix for opening the file, but display a DOS/UNC path.
     if path.startsWith(r"\\?\UNC\"):
       return r"\\" & path[8 .. ^1]
-    path[4 .. ^1]
+    if path.startsWith(r"\\?\"):
+      return path[4 .. ^1]
+    path
   else:
     path
 
