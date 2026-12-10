@@ -24,7 +24,7 @@ bundle exec cucumber
 
 ## Write steps
 
-Import `cucumber_nim`, create a `newWireServer()`, and register callbacks with `given`, `whenStep` (`when` is reserved in Nim), and `then`. Each callback receives a mutable `World` and a JSON array containing the captures and any doc string or table sent by Cucumber. Use `before` and `after` for scenario hooks. `begin_scenario` clears `World` before running setup hooks. Call `pending("reason")` to mark a step pending, or raise an exception to fail it. See [the calculator server](examples/calculator/server.nim) for complete definitions.
+Import `cucumber_nim`, create a `newWireServer()`, and register callbacks with `given`, `whenStep` (`when` is reserved in Nim), and `then`. Each callback receives a mutable `World` and a JSON array containing the captures and any doc string or table sent by Cucumber. Use `before` and `after` for scenario hooks. `begin_scenario` clears `World` before running setup hooks. Call `pending("reason")` to mark a step pending, or raise an exception to fail it. The [calculator step definitions](examples/calculator/features/step_definitions/steps.nim) live beside the `.wire` file; `server.nim` imports and registers them.
 
 Patterns are PCRE regular expressions, not Lua patterns: use `r"(\d+)"` instead of `"(%d+)"`. Matching searches the step text unless the pattern is anchored; every matching definition is returned so Cucumber can detect ambiguity. Capture offsets count Unicode characters from zero. Only participating groups are sent; use alternatives in separate step patterns if a callback requires a fixed argument layout.
 
