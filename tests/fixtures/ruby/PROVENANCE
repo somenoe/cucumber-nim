@@ -1,0 +1,17 @@
+Cucumber Ruby v12.0.1
+
+The fixture and its MIT license are unmodified downloads from this release:
+
+  doc_strings.feature
+  https://raw.githubusercontent.com/cucumber/cucumber-ruby/v12.0.1/features/docs/gherkin/doc_strings.feature
+
+  LICENSE
+  https://raw.githubusercontent.com/cucumber/cucumber-ruby/v12.0.1/LICENSE
+
+The Nim tests extract only the two `gherkin` doc strings inside the outer
+scenarios, not the example snippets in the feature description. Extraction
+removes the six spaces of outer fence indentation and decodes escaped triple
+quotes into inner doc-string fences. The original Ruby step definitions and
+assertions remain in the fixture. The Nim compatibility cases exercise the
+embedded inputs with equivalent callbacks; they are not a port of the full
+Cucumber Ruby suite.
