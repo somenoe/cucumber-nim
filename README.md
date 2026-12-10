@@ -6,19 +6,15 @@ A TCP server for the Cucumber Wire protocol. Cucumber Ruby reads Gherkin and rep
 
 Install Nim 2.0+ with a C compiler, Ruby and Bundler, and the PCRE 8 runtime used by `std/nre` (for example, `pcre64.dll` on 64-bit Windows or `libpcre.so.3` on Debian). Keep the DLL on `PATH` on Windows.
 
-From the repository root, start the server:
+Install the calculator's Ruby dependencies once with `bundle install` from `examples/calculator`. Then, from the repository root:
 
 ```sh
-nim c -r --path:src examples/calculator/server.nim
+make cuke
 ```
 
-In a second terminal:
+This builds and starts the Nim server, waits for it to listen, runs Cucumber, and stops the server even if Cucumber fails. Pass extra Cucumber arguments with `CUCUMBER_ARGS`, for example `make cuke CUCUMBER_ARGS="--format progress"`.
 
-```sh
-cd examples/calculator
-bundle install
-bundle exec cucumber
-```
+For manual debugging, `make build` compiles the server and `make serve` builds and starts it. In another terminal, run `bundle exec cucumber` from `examples/calculator`.
 
 `features/support/wire.rb` loads the Wire adapter. The `.wire` file points it to `127.0.0.1:9666`, the default for `serve()`. Pass `host` or `port` to `serve()` to change the endpoint and update the `.wire` file. Wire has no authentication; keep the listener on loopback for local testing.
 
@@ -32,4 +28,4 @@ Patterns are PCRE regular expressions, not Lua patterns: use `r"(\d+)"` instead 
 
 Ported from [cucumber/cucumber-lua at `53002bd`](https://github.com/cucumber/cucumber-lua/tree/53002bd5105a1b5779e553dce71dcc692878deff). The upstream server registers step patterns and hooks, resets `World` per scenario, and exchanges newline-delimited JSON with Cucumber. This port preserves that split and the five wire operations: `step_matches`, `invoke`, `begin_scenario`, `end_scenario`, and `snippet_text`. Unlike Lua, Nim definitions are compiled: after changing a callback, rebuild and restart the server. This is a Wire adapter, not a standalone Gherkin runner.
 
-Run the protocol tests with `nim c -r --path:src tests/test_wire.nim`.
+Run the protocol tests with `make test` (or `nimble test`).
