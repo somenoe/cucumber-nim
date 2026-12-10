@@ -16,6 +16,8 @@ This builds and starts the Nim server, waits for it to listen, runs Cucumber, an
 
 For manual debugging, `make build` compiles the server and `make serve` builds and starts it. In another terminal, run `bundle exec cucumber` from `examples/calculator`.
 
+The [calculator features](examples/calculator/features) cover the English Gherkin keywords and aliases, feature and rule backgrounds, outlines with tagged example sets, data tables, both doc-string delimiters, and a French dialect example. Run `make cuke CUCUMBER_ARGS="--tags @batch"` to select only the batch-addition scenarios.
+
 `features/support/wire.rb` loads the Wire adapter. The `.wire` file points it to `127.0.0.1:9666`, the default for `serve()`. Pass `host` or `port` to `serve()` to change the endpoint and update the `.wire` file. Wire has no authentication; keep the listener on loopback for local testing.
 
 ## Write steps
