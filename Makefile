@@ -1,6 +1,7 @@
 NIM ?= nim
 NIMBLE ?= nimble
 BUNDLE ?= ruby -S bundle
+ACT ?= act
 CALCULATOR := examples/calculator
 CHECKOUT := examples/checkout
 ifeq ($(OS),Windows_NT)
@@ -12,7 +13,7 @@ CALCULATOR_NATIVE := $(CALCULATOR)/native$(EXE)
 CHECKOUT_NATIVE := $(CHECKOUT)/native$(EXE)
 NATIVE_MODULES := $(wildcard src/cucumber_nim/*.nim) src/cucumber_nim.nim
 
-.PHONY: test build serve cuke cuke-checkout cuke-wire cuke-checkout-wire
+.PHONY: test build serve cuke cuke-checkout cuke-wire cuke-checkout-wire ci
 
 test:
 	$(NIMBLE) test
@@ -40,3 +41,6 @@ cuke-wire: build
 
 cuke-checkout-wire: $(CHECKOUT_SERVER)
 	cd $(CHECKOUT) && $(BUNDLE) exec ruby ../run.rb $(CUCUMBER_ARGS)
+
+ci:
+	$(ACT) -j test --reuse --pull=false -P ubuntu-24.04=catthehacker/ubuntu:act-24.04
