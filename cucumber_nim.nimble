@@ -10,3 +10,6 @@ task test, "Run native runner tests":
   for suite in ["fixture_copies", "core", "gherkin", "tags", "runner",
                 "acceptance", "cli"]:
     exec "nim c -r --path:src tests/test_" & suite & ".nim"
+
+task install_nph, "Install the nph-indent formatter fork":
+  exec "nimble install -y https://github.com/somenoe/nph-indent"
