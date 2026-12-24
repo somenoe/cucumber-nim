@@ -2,3 +2,6 @@
 !/tests/test_*.nim
 /examples/*/native
 /examples/*/native.exe
+# CocoIndex Code (ccc)
+/.cocoindex_code/*
+!/.cocoindex_code/settings.yml
