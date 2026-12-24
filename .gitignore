@@ -1,5 +1,7 @@
-/tests/test_wire
-/tests/test_wire.exe
-/examples/*/server
-/examples/*/server.exe
-/examples/*/Gemfile.lock
+/tests/test_*
+!/tests/test_*.nim
+/examples/*/native
+/examples/*/native.exe
+# CocoIndex Code (ccc)
+/.cocoindex_code/*
+!/.cocoindex_code/settings.yml

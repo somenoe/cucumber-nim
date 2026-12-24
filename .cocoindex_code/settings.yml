@@ -1,0 +1,17 @@
+exclude_patterns:
+- '**/.*'
+- '**/.cocoindex_code'
+- '**/dist'
+- '**/build'
+include_patterns:
+- '**/*.nim'
+- '**/*.nimble'
+- '**/*.nims'
+- '**/*.feature'
+- '**/Makefile'
+- '**/*.md'
+- '**/*.yml'
+- '**/*.yaml'
+- '**/*.toml'
+- '**/*.json'
+- '**/*.sh'
