@@ -195,3 +195,42 @@ Feature: Step outcomes
       discard registry.runScenarios(cases, "@chosen or")
     check registry.runScenarios(cases, "not @chosen").len == 0
     check hooks == 0
+
+  test "duplicate identical patterns are reported as ambiguous without invoking either callback":
+    let registry = newStepRegistry()
+    var calls = 0
+    registry.given("^duplicate step$", proc (world: var World; args: JsonNode) = inc calls)
+    registry.given("^duplicate step$", proc (world: var World; args: JsonNode) = inc calls)
+    let cases = parseFeature("""
+Feature: Duplicate patterns
+  Scenario: Same regex registered twice
+    Given duplicate step
+""", "duplicate.feature")
+
+    let results = registry.runScenarios(cases)
+    require results.len == 1
+    check results[0].status == RunStatus.ambiguous
+    check results[0].statuses == @[RunStatus.ambiguous]
+    check calls == 0
+    check "^duplicate step$" in results[0].steps[0].message
+
+  test "multiple after hooks all execute even when the first fails":
+    let registry = newStepRegistry()
+    var visited: seq[string]
+    registry.given("^a step$", proc (world: var World; args: JsonNode) = visited.add("step"))
+    registry.after(proc (world: var World) =
+      visited.add("first cleanup")
+      raise newException(IOError, "first cleanup failed"))
+    registry.after(proc (world: var World) =
+      visited.add("second cleanup"))
+    let cases = parseFeature("""
+Feature: Cleanup
+  Scenario: Multiple after hooks
+    Given a step
+""", "after_hooks.feature")
+
+    let results = registry.runScenarios(cases)
+    require results.len == 1
+    check results[0].status == RunStatus.failed
+    check "first cleanup failed" in results[0].message
+    check visited == @["step", "first cleanup", "second cleanup"]

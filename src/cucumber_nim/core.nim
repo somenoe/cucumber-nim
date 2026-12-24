@@ -8,19 +8,21 @@ type
   Hook* = proc (world: var World) {.closure.}
   PendingStep* = object of CatchableError
   StepDefinition = object
+    pattern: string
     source: string
     regex: Regex
     run: Step
   StepRegistry* = ref object
-    steps: OrderedTable[string, StepDefinition]
+    steps: seq[StepDefinition]
     beforeHooks, afterHooks: seq[Hook]
     world: World
 
 proc newStepRegistry*(): StepRegistry = StepRegistry()
 
 proc defineStep(registry: StepRegistry; pattern: string; run: Step; source: string) =
-  registry.steps[pattern] = StepDefinition(regex: re("(*UTF8)" & pattern),
-                                          run: run, source: source)
+  registry.steps.add(StepDefinition(pattern: pattern,
+                                    regex: re("(*UTF8)" & pattern),
+                                    run: run, source: source))
 
 template registerStep(registry: StepRegistry; pattern: string; run: Step) =
   const location = instantiationInfo()
@@ -47,7 +49,7 @@ func characterOffset(text: string; byteOffset: int): int =
 
 proc matchSteps*(registry: StepRegistry; text: string): JsonNode =
   result = newJArray()
-  for pattern, step in registry.steps:
+  for step in registry.steps:
     let found = text.find(step.regex)
     if found.isNone: continue
     let matched = found.get
@@ -57,16 +59,26 @@ proc matchSteps*(registry: StepRegistry; text: string): JsonNode =
       if index in bounds:
         args.add(%*{"val": matched.captures[index],
                     "pos": characterOffset(text, bounds[index].a)})
-    result.add(%*{"id": pattern, "regexp": pattern, "source": step.source, "args": args})
+    result.add(%*{"id": step.pattern, "regexp": step.pattern, "source": step.source, "args": args})
 
 proc beginScenario*(registry: StepRegistry) =
   registry.world.clear()
   for hook in registry.beforeHooks: hook(registry.world)
 
 proc endScenario*(registry: StepRegistry) =
-  for hook in registry.afterHooks: hook(registry.world)
+  var firstError: ref Exception
+  for hook in registry.afterHooks:
+    try:
+      hook(registry.world)
+    except CatchableError, AssertionDefect:
+      if firstError.isNil:
+        firstError = getCurrentException()
+  if not firstError.isNil:
+    raise firstError
 
 proc invokeStep*(registry: StepRegistry; id: string; args: JsonNode) =
-  if id notin registry.steps:
-    raise newException(ValueError, "Unknown step: " & id)
-  registry.steps[id].run(registry.world, args)
+  for step in registry.steps:
+    if step.pattern == id:
+      step.run(registry.world, args)
+      return
+  raise newException(ValueError, "Unknown step: " & id)
