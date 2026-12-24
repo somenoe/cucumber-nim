@@ -7,8 +7,9 @@ when defined(windows):
   proc getFinalPath(handle: Handle; buffer: WideCString; size, flags: DWORD): DWORD {.
     stdcall, dynlib: "kernel32", importc: "GetFinalPathNameByHandleW".}
 
-const usage = "Usage: native [--tags <expression>] [--format progress] [<feature file or directory> ...]\n" &
-              "       native --help"
+proc usage(program: string): string =
+  "Usage: " & program & " [--tags <expression>] [--format progress] [<feature file or directory> ...]\n" &
+  "       " & program & " --help"
 
 proc optionValue(args: seq[string]; i: var int): string =
   let option = args[i]
@@ -116,7 +117,8 @@ proc runCli*(registry: StepRegistry; args: seq[string]; defaultPath: string;
     while i < args.len:
       case args[i]
       of "--help":
-        output.writeLine(usage)
+        let program = extractFilename(getAppFilename())
+        output.writeLine(usage(if program.len > 0: program else: "native"))
         return 0
       of "--tags":
         filters.add(compileTagExpression(optionValue(args, i)))

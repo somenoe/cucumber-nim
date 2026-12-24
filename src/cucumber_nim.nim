@@ -1,3 +1,3 @@
-import cucumber_nim/core
+import cucumber_nim/[cli, core]
 
-export core
+export cli, core

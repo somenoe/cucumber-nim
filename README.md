@@ -22,7 +22,7 @@ Run `make cuke-checkout` from the repository root. `CUCUMBER_ARGS` works for thi
 
 ## Write steps
 
-Import `cucumber_nim`, create a `newStepRegistry()` for native execution (with `runCli` from `cucumber_nim/cli`), and register callbacks with `given`, `whenStep` (`when` is reserved in Nim), and `then`. Each callback receives a mutable `World` and a JSON array containing the captures followed by any doc string or table. Use `before` and `after` for scenario hooks. Each scenario starts with a fresh `World`. Call `pending("reason")` to mark a step pending, or raise an exception to fail it. The [calculator step definitions](examples/calculator/features/step_definitions/steps.nim) are used by `native.nim`.
+Import `cucumber_nim`, create a `newStepRegistry()` for native execution with `runCli`, and register callbacks with `given`, `whenStep` (`when` is reserved in Nim), and `then`. Each callback receives a mutable `World` and a JSON array containing the captures followed by any doc string or table. Use `before` and `after` for scenario hooks. Each scenario starts with a fresh `World`. Call `pending("reason")` to mark a step pending, or raise an exception to fail it. The [calculator step definitions](examples/calculator/features/step_definitions/steps.nim) are used by `native.nim`.
 
 Patterns are PCRE regular expressions (for example, `r"(\d+)"`). Matching searches the step text unless the pattern is anchored; every matching definition is returned so Cucumber can detect ambiguity. Capture offsets count Unicode characters from zero. Only participating groups are sent; use alternatives in separate step patterns if a callback requires a fixed argument layout.
 

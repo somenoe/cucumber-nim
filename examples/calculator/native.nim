@@ -1,5 +1,5 @@
 import std/os
-import cucumber_nim/[cli, core]
+import cucumber_nim
 import features/step_definitions/steps
 
 let registry = newStepRegistry()
