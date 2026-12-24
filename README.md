@@ -7,18 +7,18 @@ A native English and French Gherkin runner for compiled Nim step definitions.
 Install Nim 2.0+ with a C compiler and the PCRE 8 runtime used by `std/nre` (for example, `pcre64.dll` on 64-bit Windows or `libpcre.so.3` on Debian). Keep the DLL on `PATH` on Windows. From the repository root:
 
 ```sh
-make cuke
+make examples
 ```
 
-This builds and runs the native calculator executable without Ruby or a server. Pass feature files, directories, or options through `CUCUMBER_ARGS`. The native runner supports `--tags <expression>`, `--format progress` (the default), and `--help`. It exits 0 when all selected scenarios pass or none are selected, 1 for nonpassing scenarios, and 2 for input errors.
+This builds and runs the native calculator and checkout executables without Ruby or a server. Pass `EXAMPLES=calculator` or `EXAMPLES=checkout` to run a single example, and pass feature files, directories, or options through `CUCUMBER_ARGS`. The native runner supports `--tags <expression>`, `--format progress` (the default), and `--help`. It exits 0 when all selected scenarios pass or none are selected, 1 for nonpassing scenarios, and 2 for input errors.
 
-The [calculator features](examples/calculator/features) cover the English Gherkin keywords and aliases, feature and rule backgrounds, outlines with tagged example sets, data tables, both doc-string delimiters, and a French dialect example. Run `make cuke CUCUMBER_ARGS="--tags @batch"` to select only the batch-addition scenarios.
+The [calculator features](examples/calculator/features) cover the English Gherkin keywords and aliases, feature and rule backgrounds, outlines with tagged example sets, data tables, both doc-string delimiters, and a French dialect example. Run `make examples EXAMPLES=calculator CUCUMBER_ARGS="--tags @batch"` to select only the batch-addition scenarios.
 
 ## Run the checkout example
 
 The [checkout example](examples/checkout) specifies an online store's delivery policy in customer terms: standard shipping is free at $50, express shipping still costs extra, and store pickup is free. The [feature](examples/checkout/features/delivery.feature) exercises the threshold and how it affects the payable total; the shipping policy lives in [checkout.nim](examples/checkout/checkout.nim), separate from the step definitions.
 
-Run `make cuke-checkout` from the repository root. `CUCUMBER_ARGS` works for this target too.
+Run `make examples EXAMPLES=checkout` from the repository root. `CUCUMBER_ARGS` works for this target too.
 
 ## Write steps
 
