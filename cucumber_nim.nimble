@@ -1,4 +1,4 @@
-version = "0.1.0"
+version = "0.2.0"
 author = "Cucumber Nim contributors"
 description = "Native Gherkin runner for Nim step definitions"
 license = "MIT"
