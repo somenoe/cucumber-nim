@@ -1,4 +1,4 @@
-import std/[tables, unittest]
+import std/[strutils, tables, unittest]
 import cucumber_nim/core
 
 suite "Step registry":
@@ -43,3 +43,39 @@ suite "Step registry":
     expect IOError:
       registry.endScenario()
     check visited == @["setup"]
+
+  test "undefined, literal, and overlapping definitions":
+    let registry = newStepRegistry()
+    let noop: Step = proc (world: var World; args: JsonNode) = discard
+    registry.given("I have toast", noop)
+    registry.then("^I have toast$", noop)
+    check registry.matchSteps("I am lost") == %*[]
+    let matches = registry.matchSteps("I have toast")
+    check matches.len == 2
+    for index, pattern in ["I have toast", "^I have toast$"]:
+      let definition = matches[index]
+      check definition["id"] == %pattern
+      check definition["regexp"] == %pattern
+      check definition["args"] == %*[]
+      let source = definition["source"].getStr
+      check source.startsWith("test_core.nim:")
+      check parseInt(source.split(':')[^1]) > 0
+    check matches[0]["source"] != matches[1]["source"]
+
+  test "captures carry character offsets in group order":
+    let registry = newStepRegistry()
+    let pattern = r"café (\d+)(?: (optional))? by (\d+)"
+    registry.given(pattern, proc (world: var World; args: JsonNode) = discard)
+    check registry.matchSteps("café 12 by 12")[0]["args"] ==
+      %*[{"val": "12", "pos": 5}, {"val": "12", "pos": 11}]
+
+  test "pending raises PendingStep and unknown steps raise ValueError":
+    let registry = newStepRegistry()
+    registry.given("pending", proc (world: var World; args: JsonNode) = pending("coming soon"))
+    try:
+      registry.invokeStep("pending", newJArray())
+      fail()
+    except PendingStep as error:
+      check error.msg == "coming soon"
+    expect ValueError:
+      registry.invokeStep("missing", newJArray())

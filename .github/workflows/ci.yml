@@ -28,6 +28,3 @@ jobs:
 
       - name: Run checkout example
         run: make cuke-checkout
-
-      - name: Build Wire server
-        run: make build

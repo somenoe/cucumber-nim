@@ -11,7 +11,7 @@ type
     source: string
     regex: Regex
     run: Step
-  StepRegistry* = ref object of RootObj
+  StepRegistry* = ref object
     steps: OrderedTable[string, StepDefinition]
     beforeHooks, afterHooks: seq[Hook]
     world: World
@@ -59,11 +59,8 @@ proc matchSteps*(registry: StepRegistry; text: string): JsonNode =
                     "pos": characterOffset(text, bounds[index].a)})
     result.add(%*{"id": pattern, "regexp": pattern, "source": step.source, "args": args})
 
-proc resetWorld*(registry: StepRegistry) =
-  registry.world.clear()
-
 proc beginScenario*(registry: StepRegistry) =
-  registry.resetWorld()
+  registry.world.clear()
   for hook in registry.beforeHooks: hook(registry.world)
 
 proc endScenario*(registry: StepRegistry) =

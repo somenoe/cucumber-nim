@@ -1,6 +1,6 @@
 # Cucumber Nim
 
-A native English and French Gherkin runner for compiled Nim step definitions. A TCP adapter also supports Cucumber Ruby over the Wire protocol.
+A native English and French Gherkin runner for compiled Nim step definitions.
 
 ## Run the calculator example
 
@@ -20,22 +20,10 @@ The [checkout example](examples/checkout) specifies an online store's delivery p
 
 Run `make cuke-checkout` from the repository root. `CUCUMBER_ARGS` works for this target too.
 
-## Run with Cucumber Ruby over Wire
-
-Install Ruby and Bundler, then run `bundle install` in each example directory you want to run. From the repository root, use `make cuke-wire` or `make cuke-checkout-wire`. These targets start the Wire server, run Cucumber Ruby with `CUCUMBER_ARGS`, and stop the server.
-
-For manual debugging, `make build` compiles the calculator server and `make serve` starts it. In another terminal, run `bundle exec cucumber` from `examples/calculator`.
-
-The `.wire` files point to loopback on port `9666` for calculator and `9667` for checkout. Pass `host` or `port` to `serve()` and update the `.wire` file to change the endpoint. Wire has no authentication; keep the listener on loopback for local testing.
-
 ## Write steps
 
-Import `cucumber_nim`, create a `newStepRegistry()` for native execution (with `runCli` from `cucumber_nim/cli`) or a `newWireServer()` for Wire, and register callbacks with `given`, `whenStep` (`when` is reserved in Nim), and `then`. Each callback receives a mutable `World` and a JSON array containing the captures followed by any doc string or table. Use `before` and `after` for scenario hooks. Each scenario starts with a fresh `World`. Call `pending("reason")` to mark a step pending, or raise an exception to fail it. The [calculator step definitions](examples/calculator/features/step_definitions/steps.nim) are shared by `native.nim` and `server.nim`.
+Import `cucumber_nim`, create a `newStepRegistry()` for native execution (with `runCli` from `cucumber_nim/cli`), and register callbacks with `given`, `whenStep` (`when` is reserved in Nim), and `then`. Each callback receives a mutable `World` and a JSON array containing the captures followed by any doc string or table. Use `before` and `after` for scenario hooks. Each scenario starts with a fresh `World`. Call `pending("reason")` to mark a step pending, or raise an exception to fail it. The [calculator step definitions](examples/calculator/features/step_definitions/steps.nim) are used by `native.nim`.
 
-Patterns are PCRE regular expressions, not Lua patterns: use `r"(\d+)"` instead of `"(%d+)"`. Matching searches the step text unless the pattern is anchored; every matching definition is returned so Cucumber can detect ambiguity. Capture offsets count Unicode characters from zero. Only participating groups are sent; use alternatives in separate step patterns if a callback requires a fixed argument layout.
+Patterns are PCRE regular expressions (for example, `r"(\d+)"`). Matching searches the step text unless the pattern is anchored; every matching definition is returned so Cucumber can detect ambiguity. Capture offsets count Unicode characters from zero. Only participating groups are sent; use alternatives in separate step patterns if a callback requires a fixed argument layout.
 
-## Upstream design
-
-The Wire adapter was ported from [cucumber/cucumber-lua at `53002bd`](https://github.com/cucumber/cucumber-lua/tree/53002bd5105a1b5779e553dce71dcc692878deff). It preserves the five Wire operations: `step_matches`, `invoke`, `begin_scenario`, `end_scenario`, and `snippet_text`. Nim definitions are compiled: after changing a callback, rebuild the executable.
-
-Run the native and Wire protocol tests with `make test` (or `nimble test`). Neither requires Ruby.
+Run the test suite with `make test` (or `nimble test`).
